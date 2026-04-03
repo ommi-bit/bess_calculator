@@ -80,7 +80,9 @@ def get_layout():
                         id='input-mode',
                         options=[
                             {'label': ' Peak & Off-Peak Prices', 'value': 'prices'},
-                            {'label': ' Daily Spread', 'value': 'spread'}
+                            {'label': ' Daily Spread', 'value': 'spread'},
+                            {'label': ' 2024 Actual Spot Prices', 'value': 'actual_2024'},
+                            {'label': ' 2025 Actual Spot Prices (YTD)', 'value': 'actual_2025'}
                         ],
                         value='prices',
                         style={'color': COLORS['text'], 'display': 'flex', 'flexDirection': 'column', 'gap': '10px', 'fontSize': '14px'}
@@ -115,8 +117,10 @@ def get_layout():
                             'color': COLORS['text'], 'border': f'1px solid {COLORS["border"]}', 
                             'borderRadius': '6px', 'boxSizing': 'border-box', 'fontSize': '16px'
                         })
-                    ]),
-
+                    ])
+                ]),
+                
+                html.Div(id='cycles-container', style={'display': 'none'}, children=[
                     html.Div(style={'marginBottom': '10px'}, children=[
                         html.Label("Cycles per Day", style={'display': 'block', 'fontSize': '14px', 'marginBottom': '8px', 'color': COLORS['text_muted']}),
                         dcc.Input(id='input-cycles', type='number', value=1.0, step=0.1, min=0, style={
@@ -177,39 +181,83 @@ def get_layout():
             
             # Main Content - Metrics and Chart
             html.Div(style={'flex': '3', 'minWidth': '500px', 'display': 'flex', 'flexDirection': 'column', 'gap': '30px'}, children=[
-                
-                # Key Performance Indicators (KPIs)
-                html.Div(style={'display': 'flex', 'gap': '20px'}, children=[
-                    html.Div(style={
-                        'flex': '1', 'backgroundColor': COLORS['panel'], 'padding': '20px', 
-                        'borderRadius': '12px', 'border': f'1px solid {COLORS["border"]}'
-                    }, children=[
-                        html.H4("Daily Profit", style={'margin': '0 0 10px 0', 'color': COLORS['text_muted'], 'fontWeight': '500', 'fontSize': '14px'}),
-                        html.H2(id='output-daily', style={'margin': '0', 'color': COLORS['accent'], 'fontSize': '32px'})
-                    ]),
-                    html.Div(style={
-                        'flex': '1', 'backgroundColor': COLORS['panel'], 'padding': '20px', 
-                        'borderRadius': '12px', 'border': f'1px solid {COLORS["border"]}'
-                    }, children=[
-                        html.H4("Annual Profit", style={'margin': '0 0 10px 0', 'color': COLORS['text_muted'], 'fontWeight': '500', 'fontSize': '14px'}),
-                        html.H2(id='output-annual', style={'margin': '0', 'color': COLORS['accent'], 'fontSize': '32px'})
-                    ]),
-                    html.Div(style={
-                        'flex': '1', 'backgroundColor': COLORS['panel'], 'padding': '20px', 
-                        'borderRadius': '12px', 'border': f'1px solid {COLORS["border"]}'
-                    }, children=[
-                        html.H4("Breakeven Point", style={'margin': '0 0 10px 0', 'color': COLORS['text_muted'], 'fontWeight': '500', 'fontSize': '14px'}),
-                        html.H2(id='output-breakeven', style={'margin': '0', 'color': COLORS['text'], 'fontSize': '32px'})
-                    ]),
-                ]),
-                
-                # Chart
-                html.Div(style={
-                    'flex': '1', 'backgroundColor': COLORS['panel'], 'padding': '25px', 
-                    'borderRadius': '12px', 'border': f'1px solid {COLORS["border"]}'
-                }, children=[
-                    html.H3("10-Year Cumulative Cash Flow", style={'margin': '0 0 20px 0', 'color': COLORS['text'], 'fontSize': '18px'}),
-                    dcc.Graph(id='profit-chart', config={'displayModeBar': False})
+                dcc.Tabs(id="dashboard-tabs", value='tab-financials', children=[
+                    dcc.Tab(label='Financial Overview', value='tab-financials', 
+                        style={'backgroundColor': COLORS['panel'], 'color': COLORS['text_muted'], 'border': f'1px solid {COLORS["border"]}', 'borderBottom': 'none'}, 
+                        selected_style={'backgroundColor': '#0b0d12', 'color': COLORS['accent'], 'border': f'1px solid {COLORS["border"]}', 'borderBottom': 'none'}, 
+                        children=[
+                            html.Div(style={'paddingTop': '25px', 'display': 'flex', 'flexDirection': 'column', 'gap': '30px'}, children=[
+                                # Key Performance Indicators (KPIs)
+                                html.Div(style={'display': 'flex', 'gap': '20px'}, children=[
+                                    html.Div(style={
+                                        'flex': '1', 'backgroundColor': COLORS['panel'], 'padding': '20px', 
+                                        'borderRadius': '12px', 'border': f'1px solid {COLORS["border"]}'
+                                    }, children=[
+                                        html.H4("Daily Profit", style={'margin': '0 0 10px 0', 'color': COLORS['text_muted'], 'fontWeight': '500', 'fontSize': '14px'}),
+                                        html.H2(id='output-daily', style={'margin': '0', 'color': COLORS['accent'], 'fontSize': '32px'})
+                                    ]),
+                                    html.Div(style={
+                                        'flex': '1', 'backgroundColor': COLORS['panel'], 'padding': '20px', 
+                                        'borderRadius': '12px', 'border': f'1px solid {COLORS["border"]}'
+                                    }, children=[
+                                        html.H4("Annual Profit", style={'margin': '0 0 10px 0', 'color': COLORS['text_muted'], 'fontWeight': '500', 'fontSize': '14px'}),
+                                        html.H2(id='output-annual', style={'margin': '0', 'color': COLORS['accent'], 'fontSize': '32px'})
+                                    ]),
+                                    html.Div(style={
+                                        'flex': '1', 'backgroundColor': COLORS['panel'], 'padding': '20px', 
+                                        'borderRadius': '12px', 'border': f'1px solid {COLORS["border"]}'
+                                    }, children=[
+                                        html.H4("Breakeven Point", style={'margin': '0 0 10px 0', 'color': COLORS['text_muted'], 'fontWeight': '500', 'fontSize': '14px'}),
+                                        html.H2(id='output-breakeven', style={'margin': '0', 'color': COLORS['text'], 'fontSize': '32px'})
+                                    ]),
+                                ]),
+                                
+                                # Chart
+                                html.Div(style={
+                                    'backgroundColor': COLORS['panel'], 'padding': '25px', 
+                                    'borderRadius': '12px', 'border': f'1px solid {COLORS["border"]}'
+                                }, children=[
+                                    html.H3("10-Year Cumulative Cash Flow", style={'margin': '0 0 20px 0', 'color': COLORS['text'], 'fontSize': '18px'}),
+                                    dcc.Graph(id='profit-chart', config={'displayModeBar': False})
+                                ])
+                            ])
+                        ]
+                    ),
+                    
+                    dcc.Tab(label='Daily Operations Simulation', value='tab-operations',
+                        style={'backgroundColor': COLORS['panel'], 'color': COLORS['text_muted'], 'border': f'1px solid {COLORS["border"]}', 'borderBottom': 'none'}, 
+                        selected_style={'backgroundColor': '#0b0d12', 'color': COLORS['accent'], 'border': f'1px solid {COLORS["border"]}', 'borderBottom': 'none'}, 
+                        children=[
+                            html.Div(id='daily-ops-unsupported', style={'display': 'none'}, children=[
+                                html.Div(style={'padding': '40px', 'textAlign': 'center', 'color': COLORS['text_muted']}, children=[
+                                    html.H3("Hourly simulation requires Actual Spot Data mode."),
+                                    html.P("Please select 2024 or 2025 Actual Spot Prices in the Revenue Input Mode on the left sidebar.")
+                                ])
+                            ]),
+                            html.Div(id='daily-ops-supported', style={'paddingTop': '25px', 'display': 'flex', 'flexDirection': 'column', 'gap': '20px'}, children=[
+                                html.Div(style={
+                                    'backgroundColor': COLORS['panel'], 'padding': '20px', 
+                                    'borderRadius': '12px', 'border': f'1px solid {COLORS["border"]}'
+                                }, children=[
+                                    html.Label("Select Simulation Date:", style={'display': 'block', 'fontSize': '14px', 'marginBottom': '10px', 'color': COLORS['text_muted']}),
+                                    dcc.DatePickerSingle(
+                                        id='date-picker',
+                                        date='2024-01-05',
+                                        display_format='YYYY-MM-DD',
+                                        style={'backgroundColor': '#0b0d12'}
+                                    )
+                                ]),
+                                html.Div(style={
+                                    'backgroundColor': COLORS['panel'], 'padding': '25px', 
+                                    'borderRadius': '12px', 'border': f'1px solid {COLORS["border"]}'
+                                }, children=[
+                                    html.H3("24-Hour BESS Operational Sschedule", style={'margin': '0 0 20px 0', 'color': COLORS['text'], 'fontSize': '18px'}),
+                                    html.P("This chart displays exactly when the BESS is charging (green negative bars) and discharging (blue positive bars) against the spot price (line).", style={'fontSize': '14px', 'color': COLORS['text_muted'], 'marginBottom': '15px'}),
+                                    dcc.Graph(id='hourly-chart', config={'displayModeBar': False})
+                                ])
+                            ])
+                        ]
+                    )
                 ])
             ])
         ])
